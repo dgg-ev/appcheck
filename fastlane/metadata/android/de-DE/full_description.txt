@@ -1,0 +1,15 @@
+AppCHECK prüft alle installierten Apps auf deinem Android-Gerät und zeigt dir, welche Apps auf Mikrofon, Standort, Kontakte, Kamera und mehr zugreifen dürfen.
+
+Du bekommst einen persönlichen AppSCORE — eine klare Zahl, die zeigt, wie privat dein Smartphone wirklich ist.
+
+Keine Registrierung. Keine Cloud. Alles passiert lokal auf deinem Gerät.
+
+<b>Features:</b>
+• Automatischer Scan aller installierten Apps
+• Analyse der App-Berechtigungen
+• Persönlicher AppSCORE (0–100)
+• Konkrete Handlungsempfehlungen
+• Ergebnisse teilen und vergleichen
+• Komplett offline — keine Datenübertragung
+
+AppCHECK ist ein Projekt von Digital.Gemeinsam.Gestalten. e.V. und Teil der Initiative FREI VON.

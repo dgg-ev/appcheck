@@ -1,0 +1,1 @@
+Prüfe alle Android-Apps auf ihre Berechtigungen. Dein Privacy-Score.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kein ActionBar, Fullscreen-fähig -->
+    <style name="Theme.FreifonAppCheck" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/cmh_orange</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/cmh_orange</item>
+        <item name="android:windowBackground">@color/cmh_dark</item>
+        <item name="android:statusBarColor">@color/cmh_dark</item>
+    </style>
+</resources>

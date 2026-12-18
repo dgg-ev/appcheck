@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#343333</color>
+    <color name="primary_dark">#222222</color>
+    <color name="accent">#f59d24</color>
+    <color name="background">#f8f8f8</color>
+    <color name="cmh_orange">#f59d24</color>
+    <color name="cmh_dark">#343333</color>
+    <color name="cmh_green">#3aaa5c</color>
+    <color name="cmh_red">#d94f4f</color>
+</resources>
