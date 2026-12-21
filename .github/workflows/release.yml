@@ -19,6 +19,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Remove duplicate XML drawables
+        run: |
+          for f in app/src/main/res/drawable/*.xml; do
+            name="${f%.xml}"
+            if [ -f "${name}.png" ]; then
+              echo "Removing duplicate: $f"
+              rm "$f"
+            fi
+          done
+
       - name: Make gradlew executable
         run: chmod +x gradlew
 
