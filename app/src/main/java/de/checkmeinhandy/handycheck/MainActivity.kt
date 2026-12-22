@@ -2144,7 +2144,7 @@ class MainActivity : AppCompatActivity() {
 
         // Bereich 2+3: Macht es zum Gruppenthema — Teile deinen AppSCORE
         layout.addView(headlineWithDrawableIcon(R.drawable.icon_mitwirken_gruppe, "Mach es zum Gruppenthema: Teile deinen AppSCORE", leftPad = px(4)).apply { setPadding(px(4), px(40), px(56), px(8)) })
-        val shareIntro = tv("Dein AppSCORE sagt mehr als tausend Worte. Zeig den Menschen in deinem Umfeld, was du herausgefunden hast \u2014 und hilf ihnen, dasselbe zu tun.\n\nPrivacy ist kein Einzelprojekt. Schickt euch gegenseitig eure Ergebnisse. Optimiert gemeinsam.", 13f, col(C_TXTLT))
+        val shareIntro = tv("Dein AppSCORE sagt mehr als tausend Worte. Zeig den Menschen in deinem Umfeld, was du herausgefunden hast \u2014 und hilf ihnen, dasselbe zu tun.\n\nPrivacy ist kein Einzelprojekt. Schickt euch gegenseitig eure Ergebnisse. Optimiert gemeinsam eure Privatsphäre.", 13f, col(C_TXTLT))
         shareIntro.layoutParams = LinearLayout.LayoutParams(-1, -2).also { it.setMargins(px(4), 0, px(4), px(12)) }
         layout.addView(shareIntro)
         val shareBtn = Button(this)
