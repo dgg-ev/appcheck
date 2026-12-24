@@ -1,8 +1,8 @@
 /*
  * AppCHECK — Privacy-Score für Android
  * Copyright © 2026 Digital.Gemeinsam.Gestalten. e.V.
- * Licensed under GPLv3 — see LICENSE file.
- * https://appcheck.me
+ * Alle Rechte vorbehalten. Keine Vervielfältigung ohne Genehmigung.
+ * https://checkmeinhandy.de
  */
 
 package de.checkmeinhandy.handycheck
@@ -29,6 +29,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.PathParser
 
 private const val C_DARK   = "#343333"
 private const val C_CHIP   = "#454444"
@@ -39,6 +40,12 @@ private const val C_RED    = "#d94f4f"
 private const val C_GREEN  = "#3aaa5c"
 private const val C_TXTLT  = "#6b6b6b"
 private const val C_BORDER = "#e9e9e9"
+
+private val ICON_CHECK = "M4 12C4 7.58172 7.58172 4 12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12ZM12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2ZM17.4571 9.45711L16.0429 8.04289L11 13.0858L8.20711 10.2929L6.79289 11.7071L11 15.9142L17.4571 9.45711Z"
+private val ICON_ACCESS = "M10 11V8L15 12L10 16V13H1V11H10ZM2.4578 15H4.58152C5.76829 17.9318 8.64262 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C8.64262 4 5.76829 6.06817 4.58152 9H2.4578C3.73207 4.94289 7.52236 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C7.52236 22 3.73207 19.0571 2.4578 15Z"
+private val ICON_DISCUSS = "M14 22.5L11.2 19H6C5.44772 19 5 18.5523 5 18V7.10256C5 6.55028 5.44772 6.10256 6 6.10256H22C22.5523 6.10256 23 6.55028 23 7.10256V18C23 18.5523 22.5523 19 22 19H16.8L14 22.5ZM15.8387 17H21V8.10256H7V17H11.2H12.1613L14 19.2984L15.8387 17ZM2 2H19V4H3V15H1V3C1 2.44772 1.44772 2 2 2Z"
+private val ICON_QUESTION = "M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM11 15H13V17H11V15ZM13 13.3551V14H11V12.5C11 11.9477 11.4477 11.5 12 11.5C12.8284 11.5 13.5 10.8284 13.5 10C13.5 9.17157 12.8284 8.5 12 8.5C11.2723 8.5 10.6656 9.01823 10.5288 9.70577L8.56731 9.31346C8.88637 7.70919 10.302 6.5 12 6.5C13.933 6.5 15.5 8.067 15.5 10C15.5 11.5855 14.4457 12.9248 13 13.3551Z"
+private val TAB_ICONS = listOf(ICON_CHECK, ICON_ACCESS, ICON_DISCUSS, ICON_QUESTION)
 
 val PERM_MAP = mapOf(
     "android.permission.ACCESS_FINE_LOCATION"    to Triple("Hoch","H","Genauer Standort"),
@@ -66,6 +73,8 @@ val PERM_MAP = mapOf(
     "android.permission.READ_MEDIA_VIDEO"        to Triple("Mittel","M","Videos lesen"),
     "android.permission.READ_MEDIA_AUDIO"        to Triple("Mittel","M","Audio-Dateien lesen"),
     "android.permission.NFC"                     to Triple("Mittel","M","NFC"),
+    "android.permission.READ_CALENDAR"             to Triple("Mittel","M","Kalender lesen"),
+    "android.permission.WRITE_CALENDAR"            to Triple("Mittel","M","Kalender schreiben"),
     "android.permission.ACTIVITY_RECOGNITION"    to Triple("Mittel","M","Bewegungserkennung"),
     "android.permission.INTERNET"                to Triple("Niedrig","L","Internetzugang"),
     "android.permission.VIBRATE"                 to Triple("Niedrig","L","Vibration"),
@@ -99,6 +108,8 @@ val PERM_EXPLAIN = mapOf(
     "android.permission.BLUETOOTH_CONNECT"      to "Kann sich mit Bluetooth-Ger\u00e4ten verbinden und Daten austauschen.",
     "android.permission.READ_MEDIA_IMAGES"      to "Hat Zugriff auf alle deine Fotos und Bilder auf dem Ger\u00e4t.",
     "android.permission.READ_EXTERNAL_STORAGE"  to "Kann alle Dateien auf deinem Ger\u00e4t lesen \u2014 Fotos, Dokumente, Downloads.",
+    "android.permission.READ_CALENDAR"            to "Kann alle Termine, Orte und Teilnehmer aus deinem Kalender lesen.",
+    "android.permission.WRITE_CALENDAR"           to "Kann Termine in deinem Kalender erstellen, \u00e4ndern oder l\u00f6schen.",
     "android.permission.ACTIVITY_RECOGNITION"   to "Erkennt ob du gehst, l\u00e4ufst, Fahrrad f\u00e4hrst oder im Auto sitzt.",
     "android.permission.RECEIVE_BOOT_COMPLETED" to "Startet automatisch sobald das Ger\u00e4t eingeschaltet wird.",
     "android.permission.FOREGROUND_SERVICE"     to "L\u00e4uft dauerhaft im Hintergrund, auch wenn du die App nicht aktiv nutzt.",
@@ -637,20 +648,27 @@ class MainActivity : AppCompatActivity() {
         val scSurvey=ScrollView(this@MainActivity).apply{layoutParams=FrameLayout.LayoutParams(-1,-1);visibility=View.GONE;try{addView(buildTabSurvey())}catch(t:Throwable){addView(errV())}}
         tc.addView(scSurvey)
         val tabs=listOf(Triple("Check",scCheck,0),Triple("Zugriff",scAccess,1),Triple("Mitwirken",scSurvey,2),Triple("Und?",scLimits,3))
-        val navBtns=mutableListOf<TextView>(); val navLines=mutableListOf<View>()
+        val navBtns=mutableListOf<TextView>(); val navIcons=mutableListOf<SvgIconView>()
         var refreshFabRef: View? = null
-        fun updateNav(ai:Int){navBtns.forEachIndexed{i,t->val a=i==ai;t.setTextColor(if(a)col(C_DARK)else Color.parseColor("#aaffffff"));t.typeface=if(a)Typeface.DEFAULT_BOLD else Typeface.DEFAULT;(t.parent as? LinearLayout)?.background=if(a) GradientDrawable().apply{setColor(col(C_ORANGE));cornerRadius=px(8).toFloat()} else null};navLines.forEach{it.setBackgroundColor(Color.TRANSPARENT)};refreshFabRef?.visibility=if(ai==0)View.VISIBLE else View.GONE}
+        val r=px(8).toFloat()
+        fun tabRadii(i:Int):FloatArray = when(i){
+            0->floatArrayOf(0f,0f,r,r,r,r,0f,0f)
+            3->floatArrayOf(r,r,0f,0f,0f,0f,r,r)
+            else->floatArrayOf(r,r,r,r,r,r,r,r)
+        }
+        fun updateNav(ai:Int){navBtns.forEachIndexed{i,t->val a=i==ai;t.setTextColor(if(a)col(C_DARK)else Color.parseColor("#aaffffff"));t.typeface=if(a)Typeface.DEFAULT_BOLD else Typeface.DEFAULT;(t.parent as? LinearLayout)?.background=if(a) GradientDrawable().apply{setColor(col(C_ORANGE));cornerRadii=tabRadii(i)} else null};navIcons.forEachIndexed{i,ic->ic.iconColor=if(i==ai)col(C_DARK)else Color.parseColor("#aaffffff");ic.invalidate()};refreshFabRef?.visibility=if(ai==0)View.VISIBLE else View.GONE}
         switchToCheck = { scCheck.visibility=View.VISIBLE;scAccess.visibility=View.GONE;scSurvey.visibility=View.GONE;scLimits.visibility=View.GONE;currentVisibleTab=0;updateNav(0);scrollCheck.scrollTo(0,0) }
         switchToAccess = { scCheck.visibility=View.GONE;scAccess.visibility=View.VISIBLE;scSurvey.visibility=View.GONE;scLimits.visibility=View.GONE;currentVisibleTab=1;updateNav(1);scAccess.scrollTo(0,0) }
         switchToSurvey = { scCheck.visibility=View.GONE;scAccess.visibility=View.GONE;scSurvey.visibility=View.VISIBLE;scLimits.visibility=View.GONE;updateNav(2);scSurvey.scrollTo(0,0) }
         switchToLimits = { scCheck.visibility=View.GONE;scAccess.visibility=View.GONE;scSurvey.visibility=View.GONE;scLimits.visibility=View.VISIBLE;updateNav(3);scLimits.scrollTo(0,0) }
 
         tabs.forEachIndexed{idx,(label,sc,_)->
-            if(idx>0)navBar.addView(View(this@MainActivity).apply{layoutParams=LinearLayout.LayoutParams(px(1),px(60)).also{(it as LinearLayout.LayoutParams).gravity=Gravity.CENTER_VERTICAL};setBackgroundColor(Color.parseColor("#30ffffff"))})
-            val btnTv=tv(label,15f,if(idx==0)col(C_ORANGE)else Color.parseColor("#70ffffff"),if(idx==0)Typeface.BOLD else Typeface.NORMAL).also{it.gravity=Gravity.CENTER}
-            val ul=View(this@MainActivity).apply{val ulp=LinearLayout.LayoutParams(px(80),px(1));ulp.gravity=Gravity.CENTER_HORIZONTAL;layoutParams=ulp;setBackgroundColor(if(idx==0)col(C_ORANGE)else Color.TRANSPARENT)}
-            val btn=LinearLayout(this@MainActivity).apply{layoutParams=LinearLayout.LayoutParams(0,-1,1f);orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setBackgroundColor(Color.TRANSPARENT);elevation=3f*resources.displayMetrics.density;setPadding(0,px(4),0,px(4));addView(btnTv);addView(ul);setOnClickListener{tabs.forEach{(_,s,_)->s.visibility=View.GONE};sc.visibility=View.VISIBLE;currentVisibleTab=idx;updateNav(idx)}}
-            navBtns.add(btnTv);navLines.add(ul);navBar.addView(btn)
+            val iconPath=TAB_ICONS[idx]
+            val iconView=SvgIconView(this@MainActivity,iconPath,if(idx==0)col(C_DARK)else Color.parseColor("#aaffffff")).apply{layoutParams=LinearLayout.LayoutParams(px(22),px(22)).also{(it as LinearLayout.LayoutParams).gravity=Gravity.CENTER_HORIZONTAL;it.bottomMargin=px(4)}}
+            val btnTv=tv(label,11f,if(idx==0)col(C_DARK)else Color.parseColor("#aaffffff"),if(idx==0)Typeface.BOLD else Typeface.NORMAL).also{it.gravity=Gravity.CENTER}
+            val btn=LinearLayout(this@MainActivity).apply{layoutParams=LinearLayout.LayoutParams(0,-1,1f);orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setBackgroundColor(Color.TRANSPARENT);elevation=3f*resources.displayMetrics.density;setPadding(0,px(8),0,px(6));addView(iconView);addView(btnTv);setOnClickListener{tabs.forEach{(_,s,_)->s.visibility=View.GONE};sc.visibility=View.VISIBLE;currentVisibleTab=idx;updateNav(idx)}}
+            if(idx==0)btn.background=GradientDrawable().apply{setColor(col(C_ORANGE));cornerRadii=tabRadii(0)}
+            navBtns.add(btnTv);navIcons.add(iconView);navBar.addView(btn)
         }
         addView(navBar)
         // Apply initial tab selection AFTER navBtns/navLines are populated
@@ -1300,14 +1318,7 @@ class MainActivity : AppCompatActivity() {
             })
             addView(tv("AppSCORE aktualisieren", 13f, col(C_DARK), Typeface.BOLD))
             setOnClickListener {
-                Thread {
-                    val result = try { analyzeApps() } catch (e: Exception) { apps }
-                    handler.post {
-                        apps = result; val sr = calcScoreDetailed(); scoringResult = sr; score = sr.score
-                        updateScoreHistory(score)
-                        switchToCheck?.invoke()
-                    }
-                }.start()
+                s3.visibility = View.GONE; startCheck()
             }
         }
         layout.addView(btnUpdateFull)
@@ -2796,4 +2807,23 @@ class MainActivity : AppCompatActivity() {
     private fun card()=LinearLayout(this).apply{lp(-1,-2);orientation=LinearLayout.VERTICAL;val lp2=LinearLayout.LayoutParams(-1,-2);lp2.setMargins(px(16),px(6),px(16),px(6));layoutParams=lp2;elevation=2f*resources.displayMetrics.density;background=roundRect(col(C_WHITE),px(8).toFloat())}
     private fun shareScore(){val text="Mein App-Datenschutz-Score: $score/100 | Ger\u00e4te-Score: $deviceScore/100\nGemessen mit appcheck von checkmeinhandy.de";startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_TEXT,text)},"Ergebnis teilen"))}
     private fun openUrl(url:String){try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}catch(_:Exception){}}
+
+    private inner class SvgIconView(ctx: Context, pathData: String, var iconColor: Int) : View(ctx) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val iconPath: android.graphics.Path = try {
+            PathParser.createPathFromPathData(pathData)
+        } catch (e: Exception) { android.graphics.Path() }
+        override fun onDraw(canvas: Canvas) {
+            paint.color = iconColor
+            val b = android.graphics.RectF()
+            iconPath.computeBounds(b, true)
+            if (b.width() <= 0f || b.height() <= 0f) return
+            val s = minOf(width.toFloat(), height.toFloat()) / maxOf(b.width(), b.height())
+            canvas.save()
+            canvas.translate((width - b.width() * s) / 2f - b.left * s, (height - b.height() * s) / 2f - b.top * s)
+            canvas.scale(s, s)
+            canvas.drawPath(iconPath, paint)
+            canvas.restore()
+        }
+    }
 }
